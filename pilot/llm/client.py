@@ -134,6 +134,30 @@ class LLMClient:
             return LLMResult(value, tin, tout, cost, latency, self.provider)
         raise LLMError(f"{task}: no valid response after {self.max_retries + 1} attempts: {last_err}")
 
+    # Free-tier keys allow only a few requests per minute: space calls out and wait on 429s
+    # instead of failing (GEMINI_RPM, default 10). Waiting does not use up the retry budget.
+    _last_call = 0.0
+
+    def _generate(self, types, cfg, prompt):
+        rpm = float(os.getenv("GEMINI_RPM", "10"))
+        for wait in (0, 20, 40, 60, 60, 60):
+            if wait:
+                self.tracer.event("llm_rate_limited", wait_s=wait)
+                time.sleep(wait)
+            gap = 60.0 / rpm - (time.monotonic() - LLMClient._last_call)
+            if gap > 0:
+                time.sleep(gap)
+            LLMClient._last_call = time.monotonic()
+            try:
+                return self._sdk.models.generate_content(model=self.model, contents=prompt,
+                                                         config=types.GenerateContentConfig(**cfg))
+            except Exception as exc:
+                text = str(exc)
+                if "429" not in text and "RESOURCE_EXHAUSTED" not in text:
+                    raise
+                last = exc
+        raise last
+
     def _call(self, task, system, prompt, schema, hints) -> tuple[dict, int, int]:
         if self.provider == "offline":
             handler = _OFFLINE_HANDLERS.get(task)
@@ -156,14 +180,12 @@ class LLMClient:
         if self._thinking_ok and level and not self.model.startswith("gemini-2"):
             cfg["thinking_config"] = types.ThinkingConfig(thinking_level=level)  # less thinking = cheaper
         try:
-            resp = self._sdk.models.generate_content(model=self.model, contents=prompt,
-                                                     config=types.GenerateContentConfig(**cfg))
+            resp = self._generate(types, cfg, prompt)
         except Exception as exc:
             if "thinking" in str(exc).lower() and "thinking_config" in cfg:
                 self._thinking_ok = False  # this model refuses that level; use its default from now on
                 cfg.pop("thinking_config")
-                resp = self._sdk.models.generate_content(model=self.model, contents=prompt,
-                                                         config=types.GenerateContentConfig(**cfg))
+                resp = self._generate(types, cfg, prompt)
             else:
                 raise LLMError(f"gemini call failed: {exc}"[:300]) from exc
         usage = resp.usage_metadata

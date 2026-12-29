@@ -27,6 +27,7 @@ class FakeModels:
 
 def client(monkeypatch, replies):
     monkeypatch.setenv("GEMINI_API_KEY", "placeholder")
+    monkeypatch.setenv("GEMINI_RPM", "100000")
     c = LLMClient("gemini", "gemini-3.5-flash-lite")
     c._sdk = SimpleNamespace(models=FakeModels(replies))
     return c
