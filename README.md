@@ -12,6 +12,27 @@ Many Indian distributors and stockists still place orders by typing them into a 
 
 [Watch the full-quality video (73 seconds)](docs/demo/portalpilot-demo.mp4). This is the real app running, slowed down so it can be followed. The supplier portal is the mock one in this repository, and the `offline` rule-based stand-in makes the AI decision.
 
+## How it works
+
+```mermaid
+flowchart TD
+  IN["Order rows<br/>CSV upload, MCP client or command line"] --> D["Draft each row<br/>check it, give it a fixed client_ref"]
+  D --> H{{"Person approves?"}}
+  H -- no --> X["Not filed"]
+  H -- "yes: single-use signed token" --> S{{"Already in the portal?<br/>search by client_ref"}}
+  S -- yes --> A["already_existed"]
+  S -- no --> F["Fill the form and submit<br/>Playwright"]
+  F --> V{{"Read back<br/>search the portal again"}}
+  V -- "1 record" --> C["created"]
+  V -- "2 or more records" --> E["Escalate to a person"]
+  V -- "0 records, portal refused the order" --> J["rejected"]
+  V -- "0 records, safe to retry (2 attempts at most)" --> F
+  V -- "0 records, anything unclear" --> E
+  L(["LLM: find a renamed button,<br/>label an unfamiliar page"]) -.-> F
+```
+
+The LLM only advises the filing step. Whether an order counts as filed is always decided by the read-back. Components and modules: [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## What it does
 
 1. **Upload a CSV** of order rows. Each row is validated up front and gets a deterministic `client_ref` (a hash of the source id, SKU, quantity and date).
@@ -48,6 +69,13 @@ Reports: [real model](docs/eval-history/2026-12-29-gemini-3.5-flash-lite-3-repea
 | CLI (`python -m pilot.file_csv`) | Scripts and the joined demo | Dry run unless `--yes` |
 
 ## Quick start
+
+You need Git and Python 3.12.
+
+```bash
+git clone https://github.com/munzahmed07/portalpilot.git
+cd portalpilot
+```
 
 Settings come from a `.env` file in the folder you run commands from (copied from `.env.example`). Anything already set in the shell wins over the file.
 
