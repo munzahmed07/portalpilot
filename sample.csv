@@ -1,0 +1,4 @@
+source_id,sku,qty,delivery_date,remarks
+PO-1001,PRLG-100,2,2027-01-11,K001 weekly
+PO-1002,MAGGI-70,3,2027-01-11,
+PO-1003,TSALT-1,1,2027-01-12,urgent

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "portalpilot": {
+      "command": "/ABSOLUTE/PATH/TO/portalpilot/.venv/bin/python",
+      "args": ["-m", "pilot.mcp_server.server"],
+      "cwd": "/ABSOLUTE/PATH/TO/portalpilot",
+      "env": {
+        "PORTAL_URL": "http://127.0.0.1:8100",
+        "PP_MCP_TIER": "draft",
+        "PP_APPROVAL_SECRET": "same-value-as-your-.env",
+        "PP_LLM_PROVIDER": "offline"
+      }
+    }
+  }
+}

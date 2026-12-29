@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "started": "20261229T063632Z",
+    "duration_s": 146.3,
+    "repeats": 3,
+    "provider": "offline",
+    "model": "none",
+    "scenarios": 13
+  },
+  "summaries": {
+    "portalpilot": {
+      "rows": 75,
+      "correct": 75,
+      "duplicate_records": 0,
+      "rows_with_duplicates": 0,
+      "false_success": 0,
+      "escalated": 3,
+      "repairs": 3,
+      "llm_calls": 6,
+      "cost_usd": 0.0,
+      "cost_per_correct_usd": 0.0,
+      "latency_p50_ms": 256,
+      "latency_p95_ms": 2170
+    },
+    "naive": {
+      "rows": 75,
+      "correct": 45,
+      "duplicate_records": 18,
+      "rows_with_duplicates": 18,
+      "false_success": 18,
+      "escalated": 15,
+      "repairs": 0,
+      "llm_calls": 0,
+      "cost_usd": 0.0,
+      "cost_per_correct_usd": 0.0,
+      "latency_p50_ms": 220,
+      "latency_p95_ms": 2094
+    }
+  }
+}

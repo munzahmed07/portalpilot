@@ -1,0 +1,23 @@
+# docker compose up --build   then open http://localhost:8000 (portal at http://localhost:8100, demo/demo)
+services:
+  portal:
+    build: .
+    command: ["uvicorn", "portal.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8100"]
+    environment:
+      PORTAL_DB: /data/portal.db
+      PORTAL_ADMIN_TOKEN: ${PORTAL_ADMIN_TOKEN:-admin-dev-token}
+    volumes: [portal-data:/data]
+    ports: ["8100:8100"]
+  pilot:
+    build: .
+    env_file: [{path: .env, required: false}]
+    environment:
+      PORTAL_URL: http://portal:8100
+      PP_STATE_DB: /data/pilot_state.db
+      PP_TRACE_DIR: /data/traces
+    volumes: [pilot-data:/data]
+    ports: ["8000:8000"]
+    depends_on: [portal]
+volumes:
+  portal-data:
+  pilot-data:
