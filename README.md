@@ -6,6 +6,12 @@ Many Indian distributors and stockists still place orders by typing them into a 
 
 > **Status:** portfolio project. The portal is a mock (SupplierDesk) that I wrote so failures can be injected on demand. All numbers below come from runs with the `offline` provider, where a rule-based stand-in makes the two LLM decisions; see [EVALUATION.md](EVALUATION.md).
 
+## Demo
+
+![PortalPilot filing three orders into the mock portal without duplicates, despite a false server error, a renamed button and a repeated upload](docs/demo/portalpilot-demo.gif)
+
+[Watch the full-quality video (73 seconds)](docs/demo/portalpilot-demo.mp4). This is the real app running, slowed down so it can be followed. The supplier portal is the mock one in this repository, and the `offline` rule-based stand-in makes the AI decision.
+
 ## What it does
 
 1. **Upload a CSV** of order rows. Each row is validated up front and gets a deterministic `client_ref` (a hash of the source id, SKU, quantity and date).
