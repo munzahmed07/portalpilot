@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<h2>{{ heading }}</h2>
+{% for line in lines %}<p class="{{ css }}">{{ line }}</p>{% endfor %}
+{% if order %}<p id="portal-ref">Reference {{ order.portal_ref }}</p><p>Remarks: {{ order.remarks }}</p>{% endif %}
+<p><a href="/orders/new">New order</a> · <a href="/orders/search">Search orders</a></p>{% endblock %}

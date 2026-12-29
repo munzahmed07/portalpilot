@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h2>Upload a batch</h2>
+<form method="post" action="/batches" enctype="multipart/form-data">
+<input type="file" name="file" accept=".csv" required> <button type="submit">Upload CSV</button>
+</form>
+<p class="ev">Columns: source_id, sku, qty, delivery_date, remarks (optional)</p>
+<h2>Batches</h2>
+<ul>{% for b in batches %}<li><a href="/batches/{{ b.batch_id }}">{{ b.batch_id }}</a> · {{ b.source }} · {{ b.created_at }}</li>{% endfor %}</ul>
+{% endblock %}
