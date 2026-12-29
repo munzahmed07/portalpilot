@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h2>Batch {{ batch_id }}</h2>
+<form method="post" action="/batches/{{ batch_id }}/approve-all"><button type="submit">Approve all pending</button></form>
+<table><tr><th>Row</th><th>What will be filed</th><th>Status</th><th>Outcome and evidence</th><th></th></tr>
+{% for d in drafts %}<tr>
+<td>{{ d.entry.source_id }}<br><span class="ev">{{ d.client_ref }}</span></td>
+<td>{{ d.entry.qty }} × {{ d.entry.sku }}<br>deliver {{ d.entry.delivery_date }}{% if d.entry.remarks %}<br><span class="ev">remarks: {{ d.entry.remarks }}</span>{% endif %}</td>
+<td><span class="pill {{ d.status }}">{{ d.status }}</span></td>
+<td>{% if d.result %}<b>{{ d.result.status.value }}</b> {{ d.result.portal_refs|join(", ") }}
+{% if d.result.reason %}<br>{{ d.result.reason }}{% endif %}
+<div class="ev">{% for e in d.result.evidence %}{{ e.step }}: {{ e.detail }}<br>{% endfor %}
+attempts {{ d.result.attempts }} · repairs {{ d.result.repairs }} · LLM calls {{ d.result.llm_calls }}</div>{% endif %}</td>
+<td>{% if d.status == "pending_approval" %}
+<form method="post" action="/drafts/{{ d.draft_id }}/approve" style="display:inline"><button>Approve</button></form>
+<form method="post" action="/drafts/{{ d.draft_id }}/reject" style="display:inline"><button>Reject</button></form>{% endif %}</td>
+</tr>{% endfor %}</table>
+<p><a href="/">Back</a></p>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h2>New order</h2>
+<form method="post" action="/orders">
+<label for="client_ref">Your reference</label><input id="client_ref" name="client_ref">
+<label for="sku">SKU</label><input id="sku" name="sku">
+<label for="qty">Quantity (cases)</label><input id="qty" name="qty" type="number">
+<label for="delivery_date">Delivery date (YYYY-MM-DD)</label><input id="delivery_date" name="delivery_date">
+<label for="remarks">Remarks</label><textarea id="remarks" name="remarks"></textarea>
+<button type="submit" id="{{ submit_id }}">{{ submit_label }}</button>
+</form>
+<p><a href="/orders/search">Search orders</a></p>{% endblock %}

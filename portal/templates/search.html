@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h2>Search orders</h2>
+<form method="get" action="/orders/search">
+<label for="q">Your reference</label><input id="q" name="client_ref" value="{{ client_ref }}">
+<button type="submit" id="search-btn">Search</button>
+</form>
+{% if searched %}
+<p id="result-count">{{ orders|length }} result(s)</p>
+<table id="results"><tr><th>Portal ref</th><th>Your reference</th><th>SKU</th><th>Qty</th><th>Delivery</th></tr>
+{% for o in orders %}<tr class="order-row"><td class="portal-ref">{{ o.portal_ref }}</td><td>{{ o.client_ref }}</td><td>{{ o.sku }}</td><td>{{ o.qty }}</td><td>{{ o.delivery_date }}</td></tr>{% endfor %}
+</table>{% endif %}{% endblock %}
