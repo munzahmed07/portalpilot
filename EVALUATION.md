@@ -35,9 +35,24 @@ Run on 29 Dec 2026, 13 scenarios × 3 repeats = 75 rows per agent, `offline` pro
 | LLM calls / cost | 6 / $0 | 0 / $0 |
 | Latency p50 / p95 | 256 / 2170 ms | 220 / 2094 ms |
 
+## Real model: Gemini 3.5 Flash-Lite
+
+Same 13 scenarios × 3 repeats, run on 29 Dec 2026 with `PP_LLM_PROVIDER=gemini`, model `gemini-3.5-flash-lite`, thinking level `minimal`, on the free tier. Report: [docs/eval-history/2026-12-29-gemini-3.5-flash-lite-3-repeats.md](docs/eval-history/2026-12-29-gemini-3.5-flash-lite-3-repeats.md).
+
+| | PortalPilot (Gemini) | Naive |
+| --- | --- | --- |
+| Rows correct | 75/75 | 45/75 |
+| Duplicate records / false success | 0 / 0 | 18 / 18 |
+| LLM calls | 6 (3 locator repairs, 3 result classifications) | 0 |
+| Tokens per call | 175–373 in, 33–39 out | — |
+| Model latency per call | 0.7–1.1 s | — |
+| Cost at paid-tier prices | $0.0010 for the whole run ($0 on the free tier) | — |
+
+In every repair the model picked the right element (the renamed "Confirm & File" button) and code accepted it; in every classification it labelled the unfamiliar page `rejected_validation`. Six calls is a small sample: it shows the integration works end to end, not that the model is reliable on unfamiliar portals.
+
 ## What these numbers do and do not show
 
-- **Offline provider.** The 6 "LLM calls" were answered by deterministic heuristics (`pilot/llm/tasks.py`), not a model. The numbers show the protocol and harness work; they do not show how well Gemini, or any model, repairs locators. Rerun with `PP_LLM_PROVIDER=gemini` to get that.
+- **Offline provider.** In the offline run, the 6 "LLM calls" were answered by deterministic heuristics (`pilot/llm/tasks.py`). Both runs give the same results because only two scenarios reach the model at all, and both are easy cases.
 - **I wrote the scenarios and the agent.** 100% on scenarios designed by the author is expected and is not a claim about real portals. The useful signals are the contrast with the baseline (which fails in exactly the ways the protocol prevents) and the bug the first run caught.
 - **Repeats test stability, not variance.** The mock portal is deterministic, so 3 repeats mostly confirm there is no flakiness (no row changed result across repeats).
 - **Latency** is on a local mock portal with headless Chrome. The p95 is dominated by the 1 s and 4.5 s slow-portal scenarios.

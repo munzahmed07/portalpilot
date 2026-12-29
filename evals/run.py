@@ -40,7 +40,7 @@ SCENARIOS = ROOT / "scenarios" / "scenarios.yaml"
 
 
 def load_scenarios(only: list[str] | None) -> list[dict]:
-    data = yaml.safe_load(SCENARIOS.read_text())
+    data = yaml.safe_load(SCENARIOS.read_text(encoding="utf-8"))
     return [s for s in data if not only or s["name"] in only]
 
 
@@ -172,8 +172,8 @@ def write_report(out_dir: Path, rows: list[dict], meta: dict) -> str:
             lines.append(f"| {r['agent']} | {r['scenario']} | {r['source_id']} | {r['status']} | {r['portal_count']} | "
                          f"{'/'.join(r['expected_status'])}, {r['expected_count']} | {' '.join(r['reason'].split())[:90]} |")
     text = "\n".join(lines) + "\n"
-    (out_dir / "report.md").write_text(text)
-    (out_dir / "summary.json").write_text(json.dumps({"meta": meta, "summaries": summaries}, indent=2))
+    (out_dir / "report.md").write_text(text, encoding="utf-8")
+    (out_dir / "summary.json").write_text(json.dumps({"meta": meta, "summaries": summaries}, indent=2), encoding="utf-8")
     return text
 
 
@@ -202,7 +202,7 @@ def main() -> None:
                     all_rows += rows
                     ok = sum(r["correct"] for r in rows)
                     print(f"[{rep}] {agent:11s} {sc['name']:32s} {ok}/{len(rows)} correct")
-    with (out_dir / "results.jsonl").open("w") as f:
+    with (out_dir / "results.jsonl").open("w", encoding="utf-8") as f:
         for r in all_rows:
             f.write(json.dumps(r) + "\n")
     meta = {
