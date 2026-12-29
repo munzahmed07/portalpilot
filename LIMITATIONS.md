@@ -1,7 +1,7 @@
 # Limitations
 
 - **The portal is a mock that I wrote.** Real supplier portals have CAPTCHAs, multi-page forms, file uploads, iframes and anti-automation measures. None of those are handled. Automating a real portal also needs the owner's permission.
-- **No real-model numbers yet.** Every reported metric used the offline heuristics. How often a real model picks the right element on an unfamiliar page is unmeasured.
+- **Few real-model decisions measured.** With Gemini 3.5 Flash-Lite the eval made only 6 model calls (3 repairs, 3 classifications), all correct. That shows the integration works, not that the model is reliable on unfamiliar portals.
 - **One flow.** `NEW_ORDER_FLOW` is hand-written. A second portal needs a second flow; there is no automatic flow discovery.
 - **Repair covers a renamed or re-identified element.** It does not cope with a re-ordered multi-step form or a field that moved to another page.
 - **Search must exist.** The idempotency protocol assumes the portal lets you search by a field you control. Without that, duplicates can only be avoided by not retrying.
